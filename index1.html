@@ -7364,6 +7364,56 @@
   }
   .presence-status{font-size:11px; color:rgba(255,255,255,0.42);}
   .presence-status.online{color:#34d399; font-weight:600;}
+
+  /* ---------- SALOMLASHUV 👋 (faqat owner ko'radi va yuboradi) ---------- */
+  .presence-wave-btn{
+    flex:none; width:34px; height:34px; padding:0; margin-left:2px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:50%; border:1px solid rgba(255,255,255,0.35);
+    background:#15171a; font-size:17px; line-height:1; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease, opacity .2s ease, border-color .2s ease;
+  }
+  .presence-wave-btn:hover{ border-color:rgba(255,255,255,0.7); }
+  .presence-wave-btn:active{ transform:scale(0.86); }
+  .presence-wave-btn.cooldown{ opacity:.4; pointer-events:none; }
+  .presence-wave-btn .pw-emoji{ display:inline-block; transform-origin:70% 75%; }
+  .presence-wave-btn.sent .pw-emoji{ animation:waveHand 1s ease-in-out; }
+
+  /* Qabul qiluvchining ekrani markazida chiqadigan animatsion qo'l */
+  .wave-overlay{
+    position:fixed; inset:0; z-index:11000;
+    display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(0,0,0,0.38), rgba(0,0,0,0) 65%);
+    animation:waveBg 3s ease forwards;
+  }
+  .wave-hand{
+    font-size:min(42vw, 200px); line-height:1;
+    filter:drop-shadow(0 10px 40px rgba(0,0,0,0.6));
+    animation:wavePop 3s cubic-bezier(.2,.9,.3,1.2) forwards;
+  }
+  .wave-hand .wave-emoji{
+    display:inline-block; transform-origin:70% 75%;
+    animation:waveHand 2s ease-in-out .35s 1 both;
+  }
+  @keyframes waveHand{
+    0%{transform:rotate(0deg)} 10%{transform:rotate(16deg)} 20%{transform:rotate(-10deg)}
+    30%{transform:rotate(16deg)} 40%{transform:rotate(-6deg)} 50%{transform:rotate(12deg)}
+    60%{transform:rotate(-4deg)} 70%{transform:rotate(8deg)} 80%,100%{transform:rotate(0deg)}
+  }
+  @keyframes wavePop{
+    0%{opacity:0; transform:scale(.3) rotate(-12deg)}
+    12%{opacity:1; transform:scale(1.12) rotate(0deg)}
+    20%{transform:scale(1)}
+    84%{opacity:1; transform:scale(1)}
+    100%{opacity:0; transform:scale(.9)}
+  }
+  @keyframes waveBg{ 0%{opacity:0} 10%{opacity:1} 84%{opacity:1} 100%{opacity:0} }
+  @media (prefers-reduced-motion: reduce){
+    .wave-hand .wave-emoji, .presence-wave-btn.sent .pw-emoji{ animation:none; }
+    .wave-hand{ animation:waveBg 2.4s ease forwards; }
+  }
   .presence-owner-badge{
     flex:none;
     align-self:center;
@@ -20894,6 +20944,92 @@
     userInfoEl.setAttribute("aria-hidden", "false");
   }
 
+  // ---------- SALOMLASHUV 👋 (Firestore "waves/{qabulQiluvchiUid}") ----------
+  // Faqat owner yuboradi: online foydalanuvchi qatoridagi 👋 tugmasi bosilganda
+  // "waves/{uid}" hujjati yangilanadi. Qabul qiluvchi shu hujjatni onSnapshot bilan
+  // tinglaydi va yangi "nonce" kelganda ekran markazida animatsion qo'lni ko'rsatadi.
+  // Muhim: Firestore qoidalarida "waves" ni owner yozishi, egasi o'qishi kerak (pastga qarang).
+  const WAVE_COOLDOWN_MS = 3000;
+  const waveCooldown = new Map();   // uid -> oxirgi yuborilgan vaqt
+  let waveUnsub = null;
+  let waveListenUid = null;
+  let waveFirstSnap = true;
+  let waveLastNonce = "";
+
+  function waveViewerIsOwner() {
+    return !!auth.currentUser && String(auth.currentUser.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase();
+  }
+  function paintWaveCooldown(uid) {
+    const last = waveCooldown.get(uid) || 0;
+    const active = (Date.now() - last) < WAVE_COOLDOWN_MS;
+    document.querySelectorAll('.presence-wave-btn[data-uid="' + uid + '"]').forEach((b) => {
+      b.classList.toggle("cooldown", active);
+    });
+  }
+  async function sendWave(item, btn) {
+    const me = auth.currentUser;
+    if (!waveViewerIsOwner() || !item || !item.uid || item.uid === me.uid) return;
+    if ((Date.now() - (waveCooldown.get(item.uid) || 0)) < WAVE_COOLDOWN_MS) return;
+    waveCooldown.set(item.uid, Date.now());
+    if (btn) { btn.classList.remove("sent"); void btn.offsetWidth; btn.classList.add("sent"); }
+    paintWaveCooldown(item.uid);
+    setTimeout(() => paintWaveCooldown(item.uid), WAVE_COOLDOWN_MS + 50);
+    try {
+      await setDoc(doc(db, "waves", item.uid), {
+        toUid: item.uid,
+        nonce: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+        sentAt: serverTimestamp()
+      });
+    } catch (err) {
+      console.error("Salomlashuvni yuborishda xatolik:", err.message);
+      waveCooldown.delete(item.uid);
+      paintWaveCooldown(item.uid);
+      alert("Salomlashuvni yuborib bo'lmadi. Firestore qoidalarini tekshiring.");
+    }
+  }
+  function playWaveAnimation() {
+    const old = document.getElementById("waveOverlay");
+    if (old) old.remove();
+    const ov = document.createElement("div");
+    ov.id = "waveOverlay";
+    ov.className = "wave-overlay";
+    ov.setAttribute("aria-hidden", "true");
+    ov.innerHTML = '<div class="wave-hand"><span class="wave-emoji">\uD83D\uDC4B</span></div>';
+    document.body.appendChild(ov);
+    try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (e) {}
+    setTimeout(() => { if (ov.parentNode) ov.remove(); }, 3200);
+  }
+  function startWaveListener(user) {
+    if (!user) return;
+    if (waveUnsub && waveListenUid === user.uid) return;
+    stopWaveListener();
+    waveListenUid = user.uid;
+    waveFirstSnap = true;
+    waveLastNonce = "";
+    waveUnsub = onSnapshot(
+      doc(db, "waves", user.uid),
+      (snap) => {
+        const data = snap.exists() ? snap.data() : null;
+        // Birinchi snapshot — sahifa ochilgandagi eski holat: animatsiya ijro etilmaydi
+        if (waveFirstSnap) {
+          waveFirstSnap = false;
+          waveLastNonce = data ? String(data.nonce || "") : "";
+          return;
+        }
+        if (!data || snap.metadata.hasPendingWrites) return;
+        const n = String(data.nonce || "");
+        if (!n || n === waveLastNonce) return;
+        waveLastNonce = n;
+        playWaveAnimation();
+      },
+      (err) => { console.error("Salomlashuvni tinglashda xatolik:", err.message); }
+    );
+  }
+  function stopWaveListener() {
+    if (waveUnsub) { waveUnsub(); waveUnsub = null; }
+    waveListenUid = null;
+  }
+
   let presenceLoaded = false;
   function presenceRenderList() {
     const listEl = document.getElementById("presenceList");
@@ -21088,6 +21224,21 @@
           });
         }
         row.appendChild(adminBadge);
+      }
+
+      // Faqat owner ko'radi: online foydalanuvchi qatorida 👋 — bosilsa, uning ekranida qo'l silkitiladi
+      if (viewerIsOwnerNow && item.online && !isOwner && item.uid !== auth.currentUser.uid) {
+        const waveBtn = document.createElement("button");
+        waveBtn.type = "button";
+        waveBtn.className = "presence-wave-btn";
+        waveBtn.dataset.uid = item.uid;
+        waveBtn.setAttribute("aria-label", "Salom yuborish");
+        waveBtn.title = "Salom yuborish";
+        waveBtn.innerHTML = '<span class="pw-emoji" aria-hidden="true">\uD83D\uDC4B</span>';
+        if ((Date.now() - (waveCooldown.get(item.uid) || 0)) < WAVE_COOLDOWN_MS) waveBtn.classList.add("cooldown");
+        waveBtn.addEventListener("click", (e) => { e.stopPropagation(); sendWave(item, waveBtn); });
+        waveBtn.addEventListener("keydown", (e) => { e.stopPropagation(); });
+        row.appendChild(waveBtn);
       }
 
       listEl.appendChild(row);
@@ -21316,6 +21467,7 @@
       return;
     }
     if (toggleBtn) toggleBtn.style.display = "flex";
+    startWaveListener(user);
     if (presenceUnsub) return; // allaqachon tinglanmoqda
 
     presenceUnsub = onSnapshot(
@@ -21342,6 +21494,7 @@
     if (toggleBtn) toggleBtn.style.display = "none";
     if (panel) panel.classList.remove("open");
     if (overlay) overlay.classList.remove("open");
+    stopWaveListener();
     if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
     if (presenceRefreshTimer) { clearInterval(presenceRefreshTimer); presenceRefreshTimer = null; }
     presenceLastDocs = [];
