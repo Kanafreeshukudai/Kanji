@@ -2942,13 +2942,21 @@
     min-height:0;
   }
   .translation{
-    font-size:clamp(24px,7.5vw,29px);
+    font-size:clamp(28px,8.4vw,34px);
     font-weight:600;
+    line-height:1.25;
     text-align:center;
     padding:0 6px;
+    max-width:100%;
+    box-sizing:border-box;
+    overflow-wrap:anywhere;
     color:var(--ink);
     font-family:'Zen Maru Gothic', sans-serif;
   }
+  /* Uzun tarjimalar maydondan chiqib ketmasligi uchun uzunlikka qarab pog'onali kichrayadi */
+  .translation.tr-m{ font-size:clamp(24px,7vw,29px); }
+  .translation.tr-l{ font-size:clamp(21px,6vw,25px); }
+  .translation.tr-xl{ font-size:clamp(18px,5.2vw,21px); }
   .back-bottom{
     text-align:center;
   }
@@ -3051,9 +3059,16 @@
   .back-kana-row{ display:flex; align-items:baseline; justify-content:center; gap:10px; flex-wrap:wrap; }
   .back-kana-tag{ font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#8a9197; }
   .back-kana-val{ font-family:'Shippori Mincho', serif; font-size:17px; font-weight:600; letter-spacing:.04em; color:var(--gold); }
-  .back-kana-kata{ color:#e8e4da; }
+  .back-kana-kata{ color:var(--gold); }
+  .back-kana-val{ font-size:24px; font-weight:700; letter-spacing:.06em; line-height:1.25; text-shadow:0 0 16px rgba(201,166,107,.35); }
+  .face.back .back-reading .rk{ font-size:12px; letter-spacing:.02em; padding:1px 8px; margin:1px 3px; }
+  .face.back .other-readings{ font-size:14px; }
+  /* Karnay ostidagi blok (KUN/ON turi + kanji "+" chipi) yuqoriroqqa: karnayga yaqinlashadi, kana qatori bilan oralig'i ochiladi */
+  .back-bottom .speak-jp-btn{ margin:10px auto 0; }
+  .back-bottom .divider{ margin-bottom:4px; }
+  .back-bottom .back-reading{ margin-bottom:24px; }
   .back-reading .rk-row{ display:flex; flex-direction:column; align-items:center; gap:6px; }
-  .back-reading .rk-type{ font-size:10.5px; font-weight:700; letter-spacing:.14em; color:var(--gold); text-transform:uppercase; }
+  .back-reading .rk-type{ font-size:9px; font-weight:700; letter-spacing:.14em; color:var(--gold); text-transform:uppercase; }
   .back-reading .rk.rk-romaji{ display:none; }
   html.romaji-mode .back-reading .rk.rk-romaji{ display:inline-block; }
   html.romaji-mode .back-reading .rk.rk-kana{ display:none; }
@@ -3061,7 +3076,7 @@
   .back-bottom .other-readings{ min-height:2.4em; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .back-bottom .other-readings-label{ min-height:1.2em; }
   .back-bottom .back-reading{ min-height:2em; display:flex; align-items:center; justify-content:center; }
-  .back-kana-romaji{ color:var(--gold); font-family:var(--font-body, sans-serif); font-size:15px; }
+  .back-kana-romaji{ color:var(--gold); font-family:var(--font-body, sans-serif); font-size:18px; letter-spacing:.03em; }
   /* Romaji/kana almashinuvi: ikkala matn ham DOMda, faqat ko'rinishi CSS bilan almashadi */
   .back-kana-row.kv-romaji{ display:none; }
   .rk-romaji, .or-romaji{ display:none; }
@@ -9316,9 +9331,59 @@
     opacity:0; pointer-events:none;
   }
   #pageCurtain .pc-hop.landed{ animation:pcTwinkle 1.4s ease-in-out infinite; }
-  @keyframes pcTwinkle{
-    0%,100%{ scale:1;    box-shadow:0 0 6px rgba(233,194,125,.45); }
-    50%    { scale:1.35; box-shadow:0 0 16px rgba(246,227,184,.95); }
+  /* ---------- YUKLANISH: ustun chapdan o'ngga siljiydi (漢字 ochiladi) -> fade bilan Kanji -> ustun yana o'ngga siljib sahifani ochadi ---------- */
+  #pageCurtain .pc-core{
+    position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; gap:0;
+    animation:pcReveal .9s cubic-bezier(.65,0,.35,1) both;
+  }
+  #pageCurtain .pc-stack{ display:grid; place-items:center; }
+  #pageCurtain .pc-stack > *{ grid-area:1 / 1; }
+  #pageCurtain .pc-glyph.pc-word{
+    opacity:0;
+    animation:pcShine 2.2s linear infinite, pcLatIn .55s ease 1.15s both;
+  }
+  #pageCurtain .pc-jp{
+    font-family:'Shippori Mincho','Noto Serif JP','Yu Mincho',serif; font-weight:800;
+    font-size:68px; line-height:1.35; letter-spacing:.12em; white-space:nowrap; pointer-events:none;
+    padding:.04em .06em .1em .18em;
+    background:linear-gradient(100deg, #C9A66B 0%, #E9C27D 35%, #FFFFFF 50%, #E9C27D 65%, #C9A66B 100%);
+    background-size:250% 100%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    animation:pcShine 2.2s linear infinite, pcJpOut .5s ease 1.05s both;
+  }
+  /* Siljiydigan ustun (nur ustuni) */
+  #pageCurtain .pc-col{
+    position:absolute; top:0; bottom:0; left:0; width:2px; z-index:3; pointer-events:none;
+    background:linear-gradient(180deg, rgba(233,194,125,0) 0%, #E9C27D 22%, #FFF6DD 50%, #E9C27D 78%, rgba(233,194,125,0) 100%);
+    box-shadow:0 0 22px 5px rgba(233,194,125,.45);
+    animation:pcColSweep .9s cubic-bezier(.65,0,.35,1) both;
+    will-change:transform;
+  }
+  #pageCurtain .pc-col::before{
+    content:""; position:absolute; top:0; bottom:0; right:2px; width:110px;
+    background:linear-gradient(90deg, rgba(233,194,125,0), rgba(233,194,125,.16));
+  }
+  @keyframes pcReveal{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }
+  @keyframes pcColSweep{
+    0%{ transform:translateX(-6px); opacity:1; }
+    90%{ opacity:1; }
+    100%{ transform:translateX(100vw); opacity:0; }
+  }
+  @keyframes pcJpOut{ from{ opacity:1; filter:blur(0); scale:1; } to{ opacity:0; filter:blur(10px); scale:1.08; } }
+  @keyframes pcLatIn{ from{ opacity:0; filter:blur(10px); scale:.94; } to{ opacity:1; filter:blur(0); scale:1; } }
+  /* Ikkinchi o'tish: ustun yana chapdan o'ngga siljiydi va pardani (yuklangan sahifa ustidan) shu bilan birga olib ketadi */
+  #pageCurtain.wipe.done{ animation:pcWipe .85s cubic-bezier(.65,0,.35,1) forwards; }
+  #pageCurtain.wipe.done .pc-col{ animation:pcColSweep .85s cubic-bezier(.65,0,.35,1) both; }
+  @keyframes pcWipe{
+    0%  { clip-path:inset(0 0 0 0); visibility:visible; }
+    100%{ clip-path:inset(0 0 0 100%); visibility:hidden; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    #pageCurtain .pc-core{ animation:none; }
+    #pageCurtain .pc-col, #pageCurtain .pc-jp{ display:none; }
+    #pageCurtain .pc-glyph.pc-word{ animation:none; opacity:1; }
+    #pageCurtain.wipe.done{ animation:pageCurtainOpen .3s ease forwards; }
   }
 </style>
 <style id="smooth-flip-patch">
@@ -9790,6 +9855,104 @@
   }
 </style>
 
+<style id="pc-text-sweep">
+  /* ---------- YUKLANISH: nur ustuni FAQAT matn ustida yuradi, matn esa chuqur (yumshoq) fade bilan ochiladi/almashadi/o'chadi ----------
+     Qattiq kesish o'rniga ustun atrofida ~40px kenglikdagi yumshoq maska (--pcx) ustun bilan birga yuradi. */
+  @property --pcx{ syntax:'<length-percentage>'; inherits:false; initial-value:-20px; }
+  #pageCurtain .pc-core{ animation:none; clip-path:none; }
+  #pageCurtain .pc-stack{ position:relative; display:grid; justify-items:stretch; align-items:center; filter:none; }
+  #pageCurtain .pc-stack > .pc-txt{ grid-area:1 / 1; display:grid; justify-items:stretch; align-items:center; }
+  #pageCurtain .pc-stack > .pc-beam{ grid-area:auto; }
+  #pageCurtain .pc-txt > .pc-glyph, #pageCurtain .pc-txt > .pc-jpw{ grid-area:1 / 1; text-align:center; }
+  #pageCurtain .pc-jpw{ display:block; }
+  #pageCurtain .pc-line{ display:none; }
+
+  #pageCurtain .pc-jp{ font-size:46px; letter-spacing:.1em; line-height:1.3; text-align:center; }
+  #pageCurtain .pc-glyph.pc-word{ font-size:32px; line-height:1.3; padding:.06em .1em .2em; }
+
+  /* Kanji (lotincha): 2-o'tishda ustun ortidan yumshoq paydo bo'ladi */
+  #pageCurtain .pc-glyph.pc-word{
+    opacity:1; --pcx:-20px;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--pcx) - 20px),transparent calc(var(--pcx) + 20px));
+            mask-image:linear-gradient(90deg,#000 calc(var(--pcx) - 20px),transparent calc(var(--pcx) + 20px));
+    animation:pcShine 2.2s linear infinite, pcMaskX .8s cubic-bezier(.4,0,.2,1) 1.1s forwards;
+  }
+  /* 漢字: 1-o'tishda yumshoq paydo bo'ladi (.pc-jp), 2-o'tishda ustun oldida yumshoq so'nadi (.pc-jpw) */
+  #pageCurtain .pc-jp{
+    --pcx:-20px;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--pcx) - 20px),transparent calc(var(--pcx) + 20px));
+            mask-image:linear-gradient(90deg,#000 calc(var(--pcx) - 20px),transparent calc(var(--pcx) + 20px));
+    animation:pcShine 2.2s linear infinite, pcMaskX .8s cubic-bezier(.4,0,.2,1) .15s forwards;
+  }
+  #pageCurtain .pc-jpw{
+    --pcx:-20px;
+    -webkit-mask-image:linear-gradient(90deg,transparent calc(var(--pcx) - 20px),#000 calc(var(--pcx) + 20px));
+            mask-image:linear-gradient(90deg,transparent calc(var(--pcx) - 20px),#000 calc(var(--pcx) + 20px));
+    animation:pcMaskX .8s cubic-bezier(.4,0,.2,1) 1.1s forwards;
+  }
+  @keyframes pcMaskX{ from{ --pcx:-20px; } to{ --pcx:calc(100% + 20px); } }
+
+  /* nur ustuni: kengligi matn kengligiga teng o'ram, o'ng cheti = ustun; transform bilan siljiydi */
+  #pageCurtain .pc-beam{
+    position:absolute; top:-6%; bottom:-6%; left:0; width:100%;
+    z-index:3; pointer-events:none; opacity:0;
+    transform:translate3d(calc(-100% - 20px),0,0); will-change:transform, opacity;
+    animation:
+      pcBeamX  .8s cubic-bezier(.4,0,.2,1) .15s forwards,
+      pcBeamF  .8s linear .15s forwards,
+      pcBeamX2 .8s cubic-bezier(.4,0,.2,1) 1.1s forwards,
+      pcBeamF2 .8s linear 1.1s forwards;
+  }
+  #pageCurtain .pc-beam::after{
+    content:""; position:absolute; top:0; bottom:0; right:0; width:2px;
+    background:linear-gradient(180deg, rgba(233,194,125,0) 0%, #E9C27D 22%, #FFF6DD 50%, #E9C27D 78%, rgba(233,194,125,0) 100%);
+    box-shadow:0 0 12px 2px rgba(233,194,125,.45);
+  }
+  #pageCurtain .pc-beam::before{
+    content:""; position:absolute; top:8%; bottom:8%; right:2px; width:60px;
+    background:linear-gradient(90deg, rgba(233,194,125,0), rgba(233,194,125,.2));
+    -webkit-mask-image:linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+            mask-image:linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+  }
+  #pageCurtain .pc-beam i{
+    position:absolute; left:100%; top:var(--t,50%); width:2px; height:2px; margin:-1px 0 0 -1px;
+    border-radius:50%; background:#FFEBC2; box-shadow:0 0 5px 1px rgba(233,194,125,.85); opacity:0;
+    animation:pcSpark var(--d,.7s) ease-out var(--dl,0s) infinite;
+  }
+  @keyframes pcSpark{
+    0%  { opacity:0; transform:translate(0,0) scale(1); }
+    18% { opacity:1; }
+    100%{ opacity:0; transform:translate(var(--dx,-40px), var(--dy,-10px)) scale(.3); }
+  }
+  @keyframes pcBeamX  { from{ transform:translate3d(calc(-100% - 20px),0,0); } to{ transform:translate3d(20px,0,0); } }
+  @keyframes pcBeamX2 { from{ transform:translate3d(calc(-100% - 20px),0,0); } to{ transform:translate3d(20px,0,0); } }
+  @keyframes pcBeamX3 { from{ transform:translate3d(calc(-100% - 20px),0,0); } to{ transform:translate3d(20px,0,0); } }
+  @keyframes pcBeamF  { 0%{opacity:0;} 15%{opacity:1;} 85%{opacity:1;} 100%{opacity:0;} }
+  @keyframes pcBeamF2 { 0%{opacity:0;} 15%{opacity:1;} 85%{opacity:1;} 100%{opacity:0;} }
+  @keyframes pcBeamF3 { 0%{opacity:0;} 15%{opacity:1;} 85%{opacity:1;} 100%{opacity:0;} }
+
+  /* yopilish: ustun o'tayotganda matn uning ortida yumshoq xiralashib (blur + so'nish) o'chadi */
+  #pageCurtain.fin .pc-beam{ animation:pcBeamX3 .7s cubic-bezier(.4,0,.2,1) forwards, pcBeamF3 .7s linear forwards; }
+  #pageCurtain.fin .pc-txt{
+    --pcx:-20px;
+    -webkit-mask-image:linear-gradient(90deg,transparent calc(var(--pcx) - 20px),#000 calc(var(--pcx) + 20px));
+            mask-image:linear-gradient(90deg,transparent calc(var(--pcx) - 20px),#000 calc(var(--pcx) + 20px));
+    animation:pcMaskX .7s cubic-bezier(.4,0,.2,1) forwards, pcTxtBlur .7s ease-in forwards;
+  }
+  @keyframes pcTxtBlur{ from{ filter:blur(0); opacity:1; } to{ filter:blur(5px); opacity:.4; } }
+
+  /* parda ochilishi: yumshoq chekka bilan ancha sekinroq so'nadi */
+  #pageCurtain.iris.done{ animation-duration:1.9s; }
+
+  html.perf #pageCurtain .pc-beam i{ display:none; }
+  html.perf #pageCurtain .pc-beam::after{ box-shadow:none; }
+  html.perf #pageCurtain.fin .pc-txt{ animation:pcMaskX .7s cubic-bezier(.4,0,.2,1) forwards; }
+  @media (prefers-reduced-motion: reduce){
+    #pageCurtain .pc-beam, #pageCurtain .pc-jpw{ display:none; }
+    #pageCurtain .pc-glyph.pc-word{ -webkit-mask-image:none; mask-image:none; animation:none; }
+    #pageCurtain.fin .pc-txt{ -webkit-mask-image:none; mask-image:none; animation:none; }
+  }
+</style>
 <style id="listen-mode-style">
   /* ---- Eshitish testi: rejim tanlash oynasi (markazda) ---- */
   .lm-overlay{
@@ -10054,16 +10217,16 @@
     display:inline-flex; align-items:center; gap:8px;
     padding:7px 20px;
     border-radius:999px;
-    border:1px solid rgba(147,177,127,.55);
-    background:linear-gradient(135deg,#06140d 0%,#0f3322 55%,#1b5a3b 100%);
-    color:#dff5df;
+    border:1px solid #fff;
+    background:transparent;
+    color:#fff;
     font-family:'Zen Maru Gothic',sans-serif; font-size:13px; font-weight:500; letter-spacing:.05em;
     cursor:pointer;
-    box-shadow:0 6px 18px -6px rgba(124,154,107,.55), inset 0 1px 0 rgba(255,255,255,.14);
-    transition:opacity .25s ease, filter .15s ease, scale .15s ease;
+    box-shadow:none;
+    transition:opacity .25s ease, background .15s ease, scale .15s ease;
     -webkit-tap-highlight-color:transparent;
   }
-    .face.front > .card-test-btn:hover{ filter:brightness(1.18); }
+  .face.front > .card-test-btn:hover{ background:rgba(255,255,255,.1); }
   .face.front > .card-test-btn:active{ scale:.96; }
   .card.testing .card-test-btn{ opacity:0; pointer-events:none; }
 
@@ -13745,6 +13908,14 @@
     // O'qilish satrlaridagi lotin (romaji) qismlarini olib tashlaymiz: "山(yama)" -> "山"
     const stripRomaji = t => String(t || '').replace(/\s*\([A-Za-z'\- ]+\)/g, '');
     const readingText = stripRomaji(word.reading);
+    // Tarjima uzunligiga qarab shrift pog'onasi (maydondan chiqmasligi uchun)
+    window.trSizeClass = window.trSizeClass || function(t){
+      const n = String(t || '').length;
+      return n > 42 ? 'tr-xl' : n > 28 ? 'tr-l' : n > 16 ? 'tr-m' : '';
+    };
+    const trText = (window.getAppLang && getAppLang()==="ru" && window.RU_MEANING && RU_MEANING[word.uz]) || word.uz;
+    // Katakana bo'laklari (chet qism, masalan アジア) alohida rangda ko'rinishi uchun <span> ga o'raladi
+    const kanaHtml = t => String(t || '').replace(/([\u30a0-\u30ff]+)/g, '<span class="kata-run">$1</span>');
     // O'qilish turi: on + kun / on + on / kun + kun / jukujikun — o'qilish bilan birga chiqadi
     const typeLabel = !word.type ? '' : /istisno|jukujikun/i.test(word.type) ? 'JUKUJIKUN' : String(word.type).toUpperCase();
     const otherReadingsText = stripRomaji(word.otherReadings);
@@ -13765,15 +13936,14 @@
               <div class="hanko">${hanko(word.id)}</div>
             </div>
             <div class="back-center">
-              <div class="translation" data-uz="${word.uz}">${(window.getAppLang && getAppLang()==="ru" && window.RU_MEANING && RU_MEANING[word.uz]) || word.uz}</div>
+              <div class="translation ${window.trSizeClass(trText)}" data-uz="${word.uz}">${trText}</div>
             </div>
             <div class="back-bottom">
               <button class="speak-jp-btn" type="button" aria-label="Yaponcha o'qish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path class="spk-w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="spk-w2" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
               <div class="divider"></div>
-              <div class="reading-label">Kun'yomi / On'yomi</div>
-              <div class="back-reading"><div class="rk-row"><span class="rk-type">${typeLabel}</span><span class="rk rk-kana">${readingText}</span><span class="rk rk-romaji">${word.reading}</span></div></div>
+              <div class="back-reading"><div class="rk-row"><span class="rk-type">${typeLabel}</span><span class="rk rk-kana">${kanaHtml(readingText)}</span><span class="rk rk-romaji">${word.reading}</span></div></div>
               <div class="back-kana">
-                <div class="back-kana-row kv-kana"><span class="back-kana-val ${isLoan ? 'back-kana-kata' : 'back-kana-hira'}">${kanaText}</span></div>
+                <div class="back-kana-row kv-kana"><span class="back-kana-val ${isLoan ? 'back-kana-kata' : 'back-kana-hira'}">${kanaHtml(kanaText)}</span></div>
                 <div class="back-kana-row kv-romaji"><span class="back-kana-val back-kana-romaji">${word.romaji}</span></div>
               </div>
               <div class="other-readings-label">${word.otherReadings ? "Kanjining boshqa o'qilishlari" : ''}</div>
@@ -22449,47 +22619,33 @@
   };
 
 </script>
-<div id="pageCurtain" aria-hidden="true"><div class="pc-core"><div class="pc-glyph pc-word"><span class="pc-k">K</span>anj<span class="pc-i">&#x131;</span><span class="pc-base" style="display:inline-block;width:0;height:0"></span><i class="pc-hop" aria-hidden="true"></i></div></div></div>
+<div id="pageCurtain" aria-hidden="true"><div class="pc-core"><div class="pc-stack"><div class="pc-txt"><div class="pc-glyph pc-word">Kanji</div><div class="pc-jpw"><div class="pc-jp" aria-hidden="true">漢字</div></div></div><div class="pc-beam"><i style="--t:14%;--dx:-26px;--dy:-10px;--d:.62s;--dl:0s"></i><i style="--t:30%;--dx:-38px;--dy:-4px;--d:.78s;--dl:.12s"></i><i style="--t:46%;--dx:-20px;--dy:7px;--d:.55s;--dl:.28s"></i><i style="--t:60%;--dx:-42px;--dy:10px;--d:.8s;--dl:.06s"></i><i style="--t:74%;--dx:-28px;--dy:13px;--d:.66s;--dl:.34s"></i><i style="--t:88%;--dx:-18px;--dy:8px;--d:.5s;--dl:.2s"></i></div></div></div></div>
 <script id="home-nav-script">
   (function(){
-    var curtain = document.getElementById('pageCurtain');
-    var startX = 0, startY = 0, active = false, going = false;
-    // ikki barmoq chapdan o'ngga surilsa — bosh sahifaga (index.html) qaytish
-    function goHome(){
-      if(going) return;
-      going = true;
-      if(curtain) curtain.classList.add('leaving');
-      setTimeout(function(){ window.kanjiGoHome(); going = false; }, 360);
+    var c = document.getElementById('pageCurtain');
+    if(!c) return;
+    var t0 = Date.now(), finished = false, closed = false, introDone = false, pageReady = false;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 1) ustun matn ustida siljiydi (漢字 ochiladi) -> 2) ustun ortida 漢字 Kanji ga aylanadi -> 3) ustun matnni o'chirib, parda ochiladi.
+    // 1-2 bosqich ~1.9 s; 3-bosqich sahifa to'liq yuklangach boshlanadi.
+    function tryClose(){
+      if(closed || !introDone || !pageReady) return;
+      closed = true;
+      if(reduce){ c.classList.add('done'); return; }
+      // ustun yana faqat matn ustidan o'tadi (butun sahifa bo'ylab emas), so'ng parda yumshoq ochiladi
+      c.classList.add('fin');
+      setTimeout(function(){ c.classList.add('iris'); c.classList.add('done'); }, 330);
     }
-    window.addEventListener('touchstart', function(e){
-      if(e.touches.length === 2){
-        var a = e.touches[0], b = e.touches[1];
-        startX = (a.clientX + b.clientX) / 2;
-        startY = (a.clientY + b.clientY) / 2;
-        active = true;
-      } else {
-        active = false;
-      }
-    }, {passive:true});
-    window.addEventListener('touchmove', function(e){
-      if(!active) return;
-      if(e.touches.length !== 2){ active = false; return; }
-      var a = e.touches[0], b = e.touches[1];
-      var x = (a.clientX + b.clientX) / 2, y = (a.clientY + b.clientY) / 2;
-      var dx = x - startX, dy = y - startY;
-      if(dx > 110 && Math.abs(dy) < 70){ active = false; goHome(); }
-    }, {passive:true});
-    window.addEventListener('touchend', function(){ active = false; }, {passive:true});
-    window.addEventListener('touchcancel', function(){ active = false; }, {passive:true});
-    // orqaga (bfcache) qaytilganda parda qolib ketmasin
-    window.addEventListener('pageshow', function(e){
-      if(e.persisted && curtain){
-        curtain.classList.remove('leaving');
-        curtain.style.animation = 'none';
-        curtain.style.opacity = '0';
-        going = false;
-      }
-    });
+    setTimeout(function(){ introDone = true; tryClose(); }, reduce ? 300 : 2000);
+    function finish(){
+      if(finished) return; finished = true;
+      pageReady = true;
+      tryClose();
+    }
+    function ready(){ setTimeout(finish, Math.max(0, 600 - (Date.now() - t0))); }
+    if(document.readyState === 'complete') ready();
+    else window.addEventListener('load', ready);
+    setTimeout(finish, 5000); // zaxira: hech qachon qotib qolmasin
   })();
 </script>
 <script id="page-load-script">
@@ -22504,7 +22660,7 @@
     function tryClose(){
       if(closed || !hopDone || !pageReady) return;
       closed = true;
-      setTimeout(function(){ c.classList.add('iris'); c.classList.add('done'); }, 250);
+      /* yopilishni endi home-nav-script boshqaradi: ustun matn ustidan o'tib bo'lgach */
     }
     function markHop(){ if(!hopDone){ hopDone = true; tryClose(); } }
     if(hop) hop.addEventListener('animationend', markHop);
@@ -22572,7 +22728,12 @@
       requestAnimationFrame(frame);
     }
     var started = false;
-    function kickoff(){ if(started) return; started = true; startHop(); }
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function kickoff(){
+      if(started) return; started = true;
+      // Kanji -> 漢字 -> Kanji almashinuvi tugayotganda nuqta sakrashni boshlaydi
+      setTimeout(startHop, reduceMotion ? 0 : Math.max(0, 1400 - (Date.now() - t0)));
+    }
     // shrift to'liq yuklanib, qo'llanib bo'lgach o'lchaymiz — aks holda harf o'lchami noto'g'ri bo'lib, nuqta siljiydi
     if(document.fonts && document.fonts.load){
       Promise.all([document.fonts.load('900 34px "Zen Maru Gothic"'), document.fonts.ready])
@@ -23575,6 +23736,7 @@ window.RU_MEANING = {
     document.querySelectorAll('.translation[data-uz]').forEach(function(el){
       var u = el.getAttribute('data-uz');
       el.textContent = (lang === 'ru' && window.RU_MEANING && RU_MEANING[u]) ? RU_MEANING[u] : u;
+      if(window.trSizeClass){ el.classList.remove('tr-m','tr-l','tr-xl'); var c = window.trSizeClass(el.textContent); if(c) el.classList.add(c); }
     });
   }
   window.setAppLang = setLang;
