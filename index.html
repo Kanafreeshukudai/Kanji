@@ -1615,6 +1615,95 @@
     margin:0 !important;
   }
 </style>
+<style id="minimal-progress-style">
+  /* Minimal yuklanish chizig'i: yupqa chiziq, oq-kulrang (ECE7DC) to'lishi, foiz o'ngda ustida. JS o'zgarmagan. */
+  .splash-bar-track,
+  .splash-bar-track.is-done{
+    width:min(220px, 62vw) !important;
+    height:2px !important;
+    max-height:2px !important;
+    margin-top:34px !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:rgba(236,231,220,0.14) !important;
+    box-shadow:none !important;
+    overflow:visible !important;
+    animation:splashBarIn .6s ease backwards !important;
+  }
+  .splash-bar-track.collapsed{
+    max-height:0 !important; height:0 !important; margin-top:0 !important;
+    opacity:0 !important; border-width:0 !important;
+  }
+  .splash-bar-fill{
+    background:#ECE7DC !important;
+    animation:none !important;
+    border-radius:0 !important;
+  }
+  .splash-bar-fill::after{ display:none !important; }
+  .splash-bar-label.top{ display:none !important; }
+  /* Foiz raqami olib tashlangan: faqat chiziq ko'rinadi */
+  .splash-bar-label.base{ display:none !important; }
+  .splash-bar-label.base{
+    inset:auto !important;
+    top:-17px !important;
+    right:0 !important;
+    left:auto !important;
+    justify-content:flex-end;
+    font-size:10px !important;
+    font-weight:500 !important;
+    letter-spacing:0.14em !important;
+    color:rgba(236,231,220,0.62) !important;
+    text-shadow:none !important;
+  }
+</style>
+<style id="music-raise-style">
+  /* Musiqa maydoni sarlavhadan biroz yuqoriroq: faqat o'zi ko'tariladi (top, layout o'zgarmaydi).
+     Yuqoridagi rasm/lirika va pastdagi sarlavha, tugmalar joyida qoladi. */
+  .splash-music-wrap{
+    top:-10px !important;
+  }
+</style>
+<style id="serious-title-font-style">
+  /* "Kanji va Lug'at" sarlavhasi va izoh: jiddiy serif shrift (sahifada allaqachon yuklangan Shippori Mincho). */
+  .splash-title,
+  .splash-content .splash-title{
+    font-family:'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif !important;
+    font-weight:600 !important;
+    letter-spacing:0.08em !important;
+  }
+  .splash-sub{
+    font-family:'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif !important;
+    font-weight:500 !important;
+    letter-spacing:0.12em !important;
+  }
+</style>
+<style id="bold-serif-single-line-style">
+  /* Sarlavha: qalin serif (Shippori Mincho 800, sahifada yuklangan), bitta qatorda. */
+  .splash-title,
+  .splash-content .splash-title{
+    font-family:'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif !important;
+    font-weight:800 !important;
+    letter-spacing:0.04em !important;
+    white-space:nowrap !important;
+    font-size:clamp(22px, 6.4vw, 34px) !important;
+  }
+</style>
+<style id="menu-caption-style">
+  /* Sarlavha olib tashlandi; "Bo'limni tanlang" yozuvi ikki tugma ustida turadi */
+  .splash-title{ display:none !important; }
+  .splash-sub-above-menu{
+    display:block !important;
+    margin:0 0 10px !important;
+    text-align:center;
+  }
+</style>
+<style id="butterfly-lower-style">
+  /* Kapalak biroz pastroq. Faqat vizual siljish (transform): pastdagi lirika/to'lqin joyida qoladi,
+     shuning uchun to'lqin kapalakka chiqib ketmaydi. */
+  .splash-artwork-wrap{
+    transform:translateY(-16px) !important;
+  }
+</style>
 </head>
 <body>
   <canvas class="splash-line-canvas" id="splashLineCanvas" aria-hidden="true"></canvas>
@@ -1638,8 +1727,6 @@
         <span class="splash-music-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       </button>
     </div>
-    <div class="splash-title">Kanji va Lug'at</div>
-    <div class="splash-sub">Bo'limni tanlang</div>
 
     <div class="splash-bar-track" id="splashBarTrack" role="progressbar" aria-label="Yuklanmoqda" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <span class="splash-bar-label base" id="splashBarLabelBase">0%</span>
@@ -1677,6 +1764,7 @@
     </div>
     </div>
 
+    <div class="splash-sub splash-sub-above-menu">Bo'limni tanlang</div>
     <nav class="menu">
       <a class="menu-btn kanji kanji-dark locked" id="kanjiBtn" href="index1.html" aria-disabled="true">
         <span class="kanji-ai-badge" aria-hidden="true"><svg class="ai-star-svg ai-star-big-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="ai-orbit"><path class="ai-star ai-star-big" d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"></path></g></svg><svg class="ai-star-svg ai-star-small-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="ai-orbit"><path class="ai-star ai-star-small" d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"></path></g></svg></span>
