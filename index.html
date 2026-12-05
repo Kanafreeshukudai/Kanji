@@ -1567,8 +1567,8 @@
   /* PAUZA: rasmning pulsatsiyasi va ko'tarilib-ezilishi vaqtincha o'chirilgan.
      Keyinroq qaytarish uchun shu blokni o'chirib tashlang. */
   .splash-artwork{
-    animation:none !important;
-    transform:none !important;
+    animation:none;
+    transform:none;
     box-shadow:0 0 0 1px rgba(0,0,0,0.4), 0 18px 40px rgba(0,0,0,0.55) !important;
   }
   /* KATTAROQ: rasm maydoni kattalashtirildi */
@@ -1723,6 +1723,21 @@
   }
   .splash-sub-above-menu{
     margin:var(--rhythm) 0 10px !important;
+  }
+</style>
+<style id="wing-bob-style">
+  /* Kapalak qanot qoqishiga mos ravishda yuqoriga-pastga silliq tebranadi.
+     GIF 91 kadr x 40ms = 3640ms, unda 2 ta qoqish bor: har qoqish 1820ms.
+     Ko'tarilish eng ochiq qanotga to'g'ri kelishi uchun boshlanish fazasi sozlangan (-350ms). */
+  .splash-artwork{
+    animation:butterflyBob 1820ms ease-in-out -350ms infinite !important;
+  }
+  @keyframes butterflyBob{
+    0%, 100%{ transform:translateY(0); }
+    50%{ transform:translateY(-6px); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .splash-artwork{ animation:none !important; }
   }
 </style>
 </head>
