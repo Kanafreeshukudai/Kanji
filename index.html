@@ -1581,6 +1581,40 @@
   /* PAUZA: rasm ortidagi qizil to'lqinlar (splash-wave) vaqtincha o'chirilgan */
   #splashArtworkWaves{ display:none !important; }
 </style>
+<style id="dark-account-style">
+  /* Musiqa maydoni va akkaunt kartasi ichi: kulrang o'rniga qora. Chegara saqlanadi. */
+  .splash-music-toggle,
+  .splash-music-wrap.paused .splash-music-toggle{
+    background:#050505 !important;
+    -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+    border:1px solid rgba(255,255,255,0.16) !important;
+  }
+  .splash-music-disc,
+  .splash-music-wrap.paused .splash-music-disc{
+    background:#000 !important;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16) !important;
+  }
+  .user-card,
+  #userLine.user-card{
+    background:#050505 !important;
+    border:1px solid rgba(255,255,255,0.16) !important;
+  }
+
+  /* Akkaunt kartasi versiya yangilash tugmasi bilan birga ko'rinsa ham pastdagi tugmalar ustiga chiqmasin:
+     auth-slot endi balandligi bo'yicha kengayadi, bolalar bitta katakda joylashadi. */
+  .auth-slot{
+    display:grid !important;
+    place-items:center;
+    height:auto !important;
+    min-height:178px;
+  }
+  .auth-slot > *{
+    position:static !important;
+    transform:none !important;
+    grid-area:1 / 1;
+    margin:0 !important;
+  }
+</style>
 </head>
 <body>
   <canvas class="splash-line-canvas" id="splashLineCanvas" aria-hidden="true"></canvas>
