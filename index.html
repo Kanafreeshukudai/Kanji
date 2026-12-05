@@ -1701,7 +1701,28 @@
   /* Kapalak biroz pastroq. Faqat vizual siljish (transform): pastdagi lirika/to'lqin joyida qoladi,
      shuning uchun to'lqin kapalakka chiqib ketmaydi. */
   .splash-artwork-wrap{
-    transform:translateY(-16px) !important;
+    transform:translateY(-4px) !important;
+  }
+</style>
+<style id="even-rhythm-style">
+  /* Yuklanish chizig'i, akkaunt maydoni va "Bo'limni tanlang" bir xil masofada.
+     Bo'sh joy (oldingi sarlavha o'rni) olib tashlandi. Ko'rinish: yuklanish -> 18px -> akkaunt/tugmalar -> 18px -> izoh -> tugmalar. */
+  :root{ --rhythm: 18px; }
+  .splash-bar-track{
+    margin-top:var(--rhythm) !important;
+  }
+  .splash-bar-track.collapsed{
+    margin-top:0 !important;
+  }
+  .auth-slot{
+    display:grid !important;
+    place-items:start center !important;
+    height:auto !important;
+    min-height:0 !important;
+    margin:var(--rhythm) auto 0 !important;
+  }
+  .splash-sub-above-menu{
+    margin:var(--rhythm) 0 10px !important;
   }
 </style>
 </head>
