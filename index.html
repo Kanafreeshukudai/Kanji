@@ -1563,6 +1563,22 @@
     .wave-a,.wave-b{ animation:none; }
   }
 </style>
+<style id="pause-and-size-style">
+  /* PAUZA: rasmning pulsatsiyasi va ko'tarilib-ezilishi vaqtincha o'chirilgan.
+     Keyinroq qaytarish uchun shu blokni o'chirib tashlang. */
+  .splash-artwork{
+    animation:none !important;
+    transform:none !important;
+    box-shadow:0 0 0 1px rgba(0,0,0,0.4), 0 18px 40px rgba(0,0,0,0.55) !important;
+  }
+  /* KATTAROQ: rasm maydoni kattalashtirildi */
+  .splash-artwork-wrap,
+  .splash-artwork{
+    width:min(180px, 46vw) !important;
+    height:min(180px, 46vw) !important;
+  }
+  .splash-artwork{ border-radius:28px !important; }
+</style>
 </head>
 <body>
   <canvas class="splash-line-canvas" id="splashLineCanvas" aria-hidden="true"></canvas>
@@ -2880,6 +2896,7 @@ var LYRIC_LINES = [
 
   var COLORS = ['#ffd6e3', '#ffc2d6', '#ffb3c9', '#ffe4ec'];
   var PETAL = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18 C2 13 1.5 6 6 2.5 C7.6 1.3 9 2.2 10 4 C11 2.2 12.4 1.3 14 2.5 C18.5 6 18 13 10 18Z"/></svg>';
+  var SAKURA_ON = false;   // PAUZA: sakura gullari vaqtincha o'chirilgan (keyinroq yoqish uchun true)
   var MAX = 60;
   var timer = null;
   var playing = false;   // musiqa haqiqatan ijro etilayaptimi
@@ -2940,6 +2957,7 @@ var LYRIC_LINES = [
     }
   }
   window.sakuraOnBeat = function (count, spanMs) {
+    if (!SAKURA_ON) return;
     var span = (spanMs && spanMs > 0) ? spanMs / 1000 : 1.6;
     var start = audio.currentTime;
     pendingAt = [];
@@ -2958,6 +2976,7 @@ var LYRIC_LINES = [
   // Har safar musiqa haqiqatan boshlanganda (play/playing) gullar otiladi.
   // "playing" holati bo'lmasa — ya'ni haqiqiy yangi boshlanish bo'lsa — qayta-qayta emas.
   function onStart() {
+    if (!SAKURA_ON) return;
     if (playing) return;
     playing = true;
     burst();
