@@ -13955,8 +13955,8 @@
   }
 
   // ---------- TO'PLAMLAR: nomlangan kanji to'plamlari (faqat shu brauzerda, localStorage) ----------
-  // Faqat owner uchun: html.ks-owner klassi bor bo'lsa, "To'plamga qo'shish" ko'rinadi va "Hammasi" ni bosib turish ishlaydi
-  const ksIsOwner = () => typeof window.__kanjiIsOwner === 'function' && !!window.__kanjiIsOwner();
+  // Faqat owner va Sarvar Rustamov uchun: html.ks-owner klassi bor bo'lsa, "To'plamga qo'shish" ko'rinadi va "Hammasi" ni bosib turish ishlaydi
+  const ksIsOwner = () => typeof window.__kanjiCanUseSets === 'function' && !!window.__kanjiCanUseSets();
   function ksApplyOwnerGate(){ document.documentElement.classList.toggle('ks-owner', ksIsOwner()); }
   ksApplyOwnerGate();
   setInterval(ksApplyOwnerGate, 1500);
@@ -14045,11 +14045,11 @@
   function closeSetsList(){ ksSetsOv.classList.remove('open'); }
   if(setsBanner) setsBanner.addEventListener('click', openSetsList);
 
-  // Hammasi tugmasini 4 soniya bosib turish -> "To'plam" tugmasi ko'rinadi/yashiriladi
+  // Hammasi tugmasini 2 soniya bosib turish -> "To'plam" tugmasi ko'rinadi/yashiriladi
   const SETS_REVEAL_KEY = 'kanji-sets-revealed';
   const setsRow = document.querySelector('#view-all .sets-row');
   const allBannerEl = document.getElementById('allBanner');
-  const HOLD_MS = 3000;
+  const HOLD_MS = 2000;
   let holdTimer = null, holdFired = false, holdX = 0, holdY = 0;
   function isSetsRevealed(){
     try{ return localStorage.getItem(SETS_REVEAL_KEY) === '1'; }catch(e){ return false; }
@@ -14065,7 +14065,7 @@
     allBannerEl.classList.remove('ks-holding');
   }
   allBannerEl.addEventListener('pointerdown', e => {
-    if(!ksIsOwner()) return;   // faqat owner: bosib turish ishlamaydi
+    if(!ksIsOwner()) return;   // faqat owner va Sarvar: bosib turish boshqalarda ishlamaydi
     holdFired = false;
     holdX = e.clientX; holdY = e.clientY;
     allBannerEl.classList.add('ks-holding');
@@ -14085,7 +14085,7 @@
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => allBannerEl.addEventListener(ev, cancelHold));
   allBannerEl.addEventListener('contextmenu', e => e.preventDefault());
-  // 4 soniyalik bosishdan keyin keladigan "click" Hammasi ochmasin
+  // 2 soniyalik bosishdan keyin keladigan "click" Hammasi ochmasin
   allBannerEl.addEventListener('click', e => {
     if(holdFired){ holdFired = false; e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
@@ -22919,6 +22919,9 @@
   const CHAT_OWNER_EMAILS = ["doniyorbektoshmatov7@gmail.com"];
   window.__kanjiIsOwnerEmail = (e) => !!e && CHAT_OWNER_EMAILS.some((a) => a.toLowerCase() === String(e).toLowerCase());
   window.__kanjiIsOwner = () => !!auth.currentUser && String(auth.currentUser.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase();
+  // "To'plamga qo'shish" va "Hammasi"ni bosib turish: owner + tester/admin Sarvar Rustamov
+  const SETS_ALLOWED_EMAILS = [OWNER_EMAIL, "rahimovbiloldin144@gmail.com"];
+  window.__kanjiCanUseSets = () => !!auth.currentUser && SETS_ALLOWED_EMAILS.some((a) => a.toLowerCase() === String(auth.currentUser.email || "").toLowerCase());
 
   // Ban/mute ro'yxatini faqat admin bo'lganda tinglaydi (admin huquqi o'zgarsa qayta sozlanadi)
   let adminsUnsub = null;
