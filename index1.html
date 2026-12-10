@@ -10571,6 +10571,97 @@
     .card.card-deal{ animation:none !important; }
   }
 </style>
+<style>
+  /* Hammasi: chip markazda, o'z qatorida */
+  #view-all .all-bar-info{ left:50%; transform:translateX(-50%); max-width:calc(100% - 24px); }
+  #view-all .all-bar-info .all-selected-note{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  #view-all .all-save-btn{
+    position:static; flex:none; margin:0 0 0 6px;
+    padding:5px 12px; border-radius:999px;
+    background:rgba(124,154,107,0.18); border:1px solid rgba(124,154,107,0.55);
+    color:var(--moss-soft); font-family:'Zen Maru Gothic', sans-serif;
+    font-size:11.5px; font-weight:700; white-space:nowrap;
+    box-shadow:0 6px 18px rgba(0,0,0,0.65); cursor:pointer;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  #view-all .all-save-btn:active{ transform:scale(0.95); }
+  #view-all .all-save-btn.slot-empty{ opacity:0; pointer-events:none; visibility:hidden; }
+  html:not(.ks-owner) #view-all .all-save-btn{ display:none !important; }
+  /* bo'sh holatda (kanji tanlanmagan) matn markazda; tugmalar ko'rinmaydi */
+  #view-all .all-bar-info.is-empty{ display:flex; justify-content:center; }
+  #view-all .all-bar-info.is-empty .all-selected-note{ flex:0 1 auto; text-align:center; }
+  #view-all .all-bar-info.is-empty .all-clear-btn,
+  #view-all .all-bar-info.is-empty .all-save-btn{ display:none; }
+
+  /* "To'plam" tugmasi — Hammasi bo'limining tepasida, o'ngda */
+  .sets-row{ display:flex; justify-content:flex-end; padding:6px 20px 0; }
+  .sets-row[hidden]{ display:none !important; }
+  .sets-open{
+    background:var(--glass-bg-strong); border:1px solid var(--glass-border);
+    color:var(--ink); border-radius:999px; padding:6px 14px; cursor:pointer;
+    font-family:'Zen Maru Gothic', sans-serif; font-size:12px; font-weight:700;
+  }
+  .sets-open:active{ transform:scale(0.96); }
+
+  /* Hammasi tugmasini bosib turish: halqa to'lib boradi */
+  .known-banner.all-banner{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .known-banner.all-banner.ks-holding{ animation:ksHoldRing 3s linear forwards; }
+  @keyframes ksHoldRing{
+    from{ box-shadow:0 0 0 0 rgba(201,166,107,0); }
+    to{ box-shadow:0 0 0 3px rgba(201,166,107,0.85); }
+  }
+
+  /* ---------- modal oynalar: qora chetki fon, qora karta, saytning oltin/krem ranglari ---------- */
+  .ks-ov{
+    position:fixed; inset:0; z-index:10800;
+    background:#000;
+    display:flex; align-items:center; justify-content:center; padding:18px;
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .ks-ov.open{ opacity:1; pointer-events:auto; }
+  .ks-box{
+    width:min(360px, 100%); max-height:80vh; box-sizing:border-box;
+    display:flex; flex-direction:column;
+    padding:18px; border-radius:18px;
+    background:#000;
+    border:1px solid rgba(201,166,107,0.35);
+    box-shadow:0 0 0 1px rgba(0,0,0,0.6), 0 24px 60px rgba(0,0,0,0.95);
+    color:var(--ink); font-family:'Zen Maru Gothic', sans-serif;
+  }
+  .ks-box h3{ margin:0 0 10px; font-size:15px; font-weight:800; color:var(--ink); }
+  .ks-input{
+    width:100%; box-sizing:border-box;
+    background:#000; border:1px solid rgba(201,166,107,0.35); border-radius:13px;
+    color:var(--ink); padding:10px 12px; font-family:inherit; font-size:14px; outline:none;
+  }
+  .ks-input:focus{ border-color:var(--gold); }
+  .ks-input::placeholder{ color:var(--ink-soft); }
+  .ks-err{ min-height:16px; margin-top:6px; font-size:12px; color:var(--accent-soft); }
+  .ks-row{ display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+  .ks-btn{
+    padding:9px 14px; border-radius:13px; cursor:pointer;
+    background:#000; border:1px solid rgba(201,166,107,0.35);
+    color:var(--ink); font-family:inherit; font-size:13px; font-weight:800;
+  }
+  .ks-btn:active{ transform:scale(0.97); }
+  .ks-btn.primary{ background:rgba(201,166,107,0.16); border-color:var(--gold); color:var(--gold); }
+  .ks-btn.danger{ border-color:rgba(217,105,79,0.5); color:var(--accent-soft); }
+  .ks-list{ overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+  .ks-set-row{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    width:100%; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink);
+    background:#000; border:1px solid rgba(201,166,107,0.3);
+    border-radius:14px; padding:12px 14px;
+  }
+  .ks-set-row:active{ transform:scale(0.98); }
+  .ks-set-name{ font-weight:800; font-size:14px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ks-set-meta{ font-size:12px; color:var(--gold); white-space:nowrap; }
+  .ks-set-chars{
+    margin:8px 0 0; font-family:'Shippori Mincho', serif; font-size:15px; color:var(--ink-soft);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .ks-empty{ color:var(--ink-soft); font-size:13px; text-align:center; padding:18px 0; line-height:1.55; }
+</style>
 </head>
 <script>
   // ---------- LITE MODE AUTO-DETECT ----------
@@ -10929,6 +11020,39 @@
   </div>
 </div>
 
+<div class="ks-ov" id="ksNameOv" role="dialog" aria-modal="true">
+  <div class="ks-box">
+    <h3>To'plam nomi</h3>
+    <input class="ks-input" id="ksNameInput" type="text" maxlength="40" placeholder="Masalan: Qiyin kanjilar">
+    <div class="ks-err" id="ksNameErr"></div>
+    <div class="ks-row">
+      <button class="ks-btn" id="ksNameCancel" type="button">Bekor qilish</button>
+      <button class="ks-btn primary" id="ksNameSave" type="button">Saqlash</button>
+    </div>
+  </div>
+</div>
+<div class="ks-ov" id="ksSetsOv" role="dialog" aria-modal="true">
+  <div class="ks-box">
+    <h3>To'plamlar</h3>
+    <div class="ks-list" id="ksSetsList"></div>
+    <div class="ks-row"><button class="ks-btn" id="ksSetsClose" type="button">Yopish</button></div>
+  </div>
+</div>
+<div class="ks-ov" id="ksApplyOv" role="dialog" aria-modal="true">
+  <div class="ks-box">
+    <h3 id="ksApplyName"></h3>
+    <div class="ks-set-meta" id="ksApplyInfo"></div>
+    <div class="ks-set-chars" id="ksApplyChars"></div>
+    <div class="ks-row" style="justify-content:space-between">
+      <button class="ks-btn danger" id="ksApplyDel" type="button">O'chirish</button>
+      <span style="display:flex; gap:8px">
+        <button class="ks-btn" id="ksApplyCancel" type="button">Bekor qilish</button>
+        <button class="ks-btn primary" id="ksApplyGo" type="button">Qo'llash</button>
+      </span>
+    </div>
+  </div>
+</div>
+
 <main>
 
   <!-- LEARN VIEW -->
@@ -10971,6 +11095,7 @@
     <div class="all-bottom-bar" id="allBottomBar">
       <div class="all-bar-info is-empty">
         <div class="all-selected-note" id="allSelectedNote"></div>
+        <button class="all-save-btn slot-empty" id="btnAllSave" type="button">To'plamga qo'shish</button>
         <button class="all-clear-btn slot-empty" id="btnAllClear" type="button">Tozalash</button>
       </div>
       <div class="quiz-launch-row">
@@ -13822,11 +13947,192 @@
     btnAllToFlashcard.setAttribute('aria-disabled', n === 0 ? 'true' : 'false');
     btnAllToFlashcardShuffle.disabled = n === 0;
     btnAllClear.classList.toggle('slot-empty', n === 0);
+    { const sb = document.getElementById('btnAllSave'); if(sb) sb.classList.toggle('slot-empty', n === 0); }
     // chip: tanlov bo'sh bo'lsa — xira maslahat, bo'lmasa — son (<b>) + tozalash tugmasi
     if(allSelectedNote.parentElement) allSelectedNote.parentElement.classList.toggle('is-empty', n === 0);
     if(n === 0) allSelectedNote.textContent = "Quiz yoki flashcard uchun kanji tanlang";
     else allSelectedNote.innerHTML = `<b>${n}</b> ta kanji tanlandi`;
   }
+
+  // ---------- TO'PLAMLAR: nomlangan kanji to'plamlari (faqat shu brauzerda, localStorage) ----------
+  // Faqat owner uchun: html.ks-owner klassi bor bo'lsa, "To'plamga qo'shish" ko'rinadi va "Hammasi" ni bosib turish ishlaydi
+  const ksIsOwner = () => typeof window.__kanjiIsOwner === 'function' && !!window.__kanjiIsOwner();
+  function ksApplyOwnerGate(){ document.documentElement.classList.toggle('ks-owner', ksIsOwner()); }
+  ksApplyOwnerGate();
+  setInterval(ksApplyOwnerGate, 1500);
+  const SAVED_SETS_KEY = 'kanji-saved-sets';
+  const btnAllSave = document.getElementById('btnAllSave');
+  const setsBanner = document.getElementById('setsBanner');
+  const setsBannerBadge = document.getElementById('setsBannerBadge');
+  const ksNameOv = document.getElementById('ksNameOv');
+  const ksNameInput = document.getElementById('ksNameInput');
+  const ksNameErr = document.getElementById('ksNameErr');
+  const ksNameSave = document.getElementById('ksNameSave');
+  const ksNameCancel = document.getElementById('ksNameCancel');
+  const ksSetsOv = document.getElementById('ksSetsOv');
+  const ksSetsList = document.getElementById('ksSetsList');
+  const ksSetsClose = document.getElementById('ksSetsClose');
+  const ksApplyOv = document.getElementById('ksApplyOv');
+  const ksApplyName = document.getElementById('ksApplyName');
+  const ksApplyInfo = document.getElementById('ksApplyInfo');
+  const ksApplyChars = document.getElementById('ksApplyChars');
+  const ksApplyGo = document.getElementById('ksApplyGo');
+  const ksApplyCancel = document.getElementById('ksApplyCancel');
+  const ksApplyDel = document.getElementById('ksApplyDel');
+  let ksApplyId = null;
+  const ksEsc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+  function loadSavedSets(){
+    let arr = [];
+    try{ arr = JSON.parse(localStorage.getItem(SAVED_SETS_KEY) || '[]'); }catch(e){ arr = []; }
+    if(!Array.isArray(arr)) return [];
+    const valid = new Set(ALL_KANJI.map(w => w.id));
+    return arr
+      .filter(s => s && typeof s.id === 'string' && typeof s.name === 'string' && Array.isArray(s.ids))
+      .map(s => ({ id: s.id, name: s.name, created: s.created || 0, ids: s.ids.filter(id => valid.has(id)) }))
+      .filter(s => s.ids.length > 0);
+  }
+  function writeSavedSets(sets){
+    try{ localStorage.setItem(SAVED_SETS_KEY, JSON.stringify(sets)); return true; }
+    catch(e){ return false; }
+  }
+  function refreshSetsCount(){
+    if(setsBannerBadge) setsBannerBadge.textContent = String(loadSavedSets().length);
+  }
+
+  // 1) "Ajratib olish" -> nom berish
+  function openNameModal(){
+    ksNameErr.textContent = '';
+    ksNameInput.value = "To'plam " + (loadSavedSets().length + 1);
+    ksNameOv.classList.add('open');
+    setTimeout(() => { ksNameInput.focus(); ksNameInput.select(); }, 80);
+  }
+  function closeNameModal(){ ksNameOv.classList.remove('open'); ksNameInput.blur(); }
+  function confirmSaveSet(){
+    const ids = [...selectedKanji];
+    if(ids.length === 0){ closeNameModal(); return; }
+    const name = ksNameInput.value.trim().slice(0, 40) || "To'plam " + (loadSavedSets().length + 1);
+    const sets = loadSavedSets();
+    sets.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, ids, created: Date.now() });
+    if(!writeSavedSets(sets)){
+      ksNameErr.textContent = "Brauzerda saqlab bo'lmadi (xotira to'lgan yoki o'chirilgan).";
+      return;
+    }
+    closeNameModal();
+    refreshSetsCount();
+  }
+  btnAllSave.addEventListener('click', () => { if(ksIsOwner() && selectedKanji.size > 0) openNameModal(); });
+  ksNameSave.addEventListener('click', confirmSaveSet);
+  ksNameCancel.addEventListener('click', closeNameModal);
+  ksNameOv.addEventListener('click', e => { if(e.target === ksNameOv) closeNameModal(); });
+  ksNameInput.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); confirmSaveSet(); } });
+
+  // 2) "To'plam" banneri -> to'plamlar nomlari ro'yxati
+  function renderSetsList(){
+    const sets = loadSavedSets();
+    if(sets.length === 0){
+      ksSetsList.innerHTML = '<div class="ks-empty">Hali to\'plam yo\'q. "Hammasi" bo\'limida kanjilarni tanlab, "To\'plamga qo\'shish" tugmasini bosing.</div>';
+      return;
+    }
+    ksSetsList.innerHTML = sets.map(s =>
+      `<button class="ks-set-row" type="button" data-id="${ksEsc(s.id)}">` +
+        `<span class="ks-set-name">${ksEsc(s.name)}</span>` +
+        `<span class="ks-set-meta">${s.ids.length} ta kanji</span>` +
+      `</button>`
+    ).join('');
+  }
+  function openSetsList(){ if(!ksIsOwner()) return; renderSetsList(); ksSetsOv.classList.add('open'); }
+  function closeSetsList(){ ksSetsOv.classList.remove('open'); }
+  if(setsBanner) setsBanner.addEventListener('click', openSetsList);
+
+  // Hammasi tugmasini 4 soniya bosib turish -> "To'plam" tugmasi ko'rinadi/yashiriladi
+  const SETS_REVEAL_KEY = 'kanji-sets-revealed';
+  const setsRow = document.querySelector('#view-all .sets-row');
+  const allBannerEl = document.getElementById('allBanner');
+  const HOLD_MS = 3000;
+  let holdTimer = null, holdFired = false, holdX = 0, holdY = 0;
+  function isSetsRevealed(){
+    try{ return localStorage.getItem(SETS_REVEAL_KEY) === '1'; }catch(e){ return false; }
+  }
+  function applySetsReveal(){ if(setsRow) setsRow.hidden = !isSetsRevealed(); }
+  function toggleSetsReveal(){
+    try{ localStorage.setItem(SETS_REVEAL_KEY, isSetsRevealed() ? '0' : '1'); }catch(e){}
+    applySetsReveal();
+  }
+  applySetsReveal();
+  function cancelHold(){
+    if(holdTimer){ clearTimeout(holdTimer); holdTimer = null; }
+    allBannerEl.classList.remove('ks-holding');
+  }
+  allBannerEl.addEventListener('pointerdown', e => {
+    if(!ksIsOwner()) return;   // faqat owner: bosib turish ishlamaydi
+    holdFired = false;
+    holdX = e.clientX; holdY = e.clientY;
+    allBannerEl.classList.add('ks-holding');
+    holdTimer = setTimeout(() => {
+      holdTimer = null;
+      holdFired = true;
+      allBannerEl.classList.remove('ks-holding');
+      // To'plamlar oynasi ochiladi (Hammasi bo'limida To'plam tugmasi ham qoladi)
+      try{ localStorage.setItem(SETS_REVEAL_KEY, '1'); }catch(e){}
+      applySetsReveal();
+      openSetsList();
+      if(navigator.vibrate) navigator.vibrate(30);
+    }, HOLD_MS);
+  });
+  allBannerEl.addEventListener('pointermove', e => {
+    if(holdTimer && Math.hypot(e.clientX - holdX, e.clientY - holdY) > 10) cancelHold();
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => allBannerEl.addEventListener(ev, cancelHold));
+  allBannerEl.addEventListener('contextmenu', e => e.preventDefault());
+  // 4 soniyalik bosishdan keyin keladigan "click" Hammasi ochmasin
+  allBannerEl.addEventListener('click', e => {
+    if(holdFired){ holdFired = false; e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  ksSetsClose.addEventListener('click', closeSetsList);
+  ksSetsOv.addEventListener('click', e => { if(e.target === ksSetsOv) closeSetsList(); });
+  ksSetsList.addEventListener('click', e => {
+    const row = e.target.closest('[data-id]');
+    if(row) openApply(row.getAttribute('data-id'));
+  });
+
+  // 3) To'plam nomi ustiga bosilganda -> qo'llash menyusi
+  function openApply(id){
+    const set = loadSavedSets().find(s => s.id === id);
+    if(!set) { renderSetsList(); return; }
+    ksApplyId = id;
+    const byId = new Map(ALL_KANJI.map(w => [w.id, w]));
+    const words = set.ids.map(i => (byId.get(i) || {}).kanji || '').filter(Boolean);
+    ksApplyName.textContent = set.name;
+    ksApplyInfo.textContent = set.ids.length + ' ta kanji';
+    ksApplyChars.textContent = words.slice(0, 14).join('  ') + (words.length > 14 ? '  …' : '');
+    ksApplyDel.dataset.armed = '';
+    ksApplyDel.textContent = "O'chirish";
+    ksApplyOv.classList.add('open');
+  }
+  function closeApply(){ ksApplyOv.classList.remove('open'); ksApplyId = null; }
+  ksApplyCancel.addEventListener('click', closeApply);
+  ksApplyOv.addEventListener('click', e => { if(e.target === ksApplyOv) closeApply(); });
+  ksApplyGo.addEventListener('click', () => {
+    const set = loadSavedSets().find(s => s.id === ksApplyId);
+    if(!set) { closeApply(); return; }
+    // to'plam kanjilarini tanlovga qo'yamiz — Hammasi bo'limida "Flashcardga aylantirish" va "Aralashtirish" tugmalari paydo bo'ladi
+    selectedKanji.clear();
+    set.ids.forEach(i => selectedKanji.add(i));
+    playSelectDayTing(true);   // tasdiqlash ovozi
+    closeApply();
+    closeSetsList();
+    showTab('all');
+  });
+  ksApplyDel.addEventListener('click', () => {
+    if(ksApplyDel.dataset.armed !== '1'){ ksApplyDel.dataset.armed = '1'; ksApplyDel.textContent = 'Tasdiqlash'; return; }
+    writeSavedSets(loadSavedSets().filter(s => s.id !== ksApplyId));
+    closeApply();
+    refreshSetsCount();
+    renderSetsList();
+  });
+
+  refreshSetsCount();
 
   btnAllClear.addEventListener('click', ()=>{
     playClearSelectionSound();
@@ -22612,6 +22918,7 @@
   // Chat'da OWNER belgisi — faqat egasi (adminlar ro'yxatiga kirmaydi; admin belgisi keyinroq qo'shiladi)
   const CHAT_OWNER_EMAILS = ["doniyorbektoshmatov7@gmail.com"];
   window.__kanjiIsOwnerEmail = (e) => !!e && CHAT_OWNER_EMAILS.some((a) => a.toLowerCase() === String(e).toLowerCase());
+  window.__kanjiIsOwner = () => !!auth.currentUser && String(auth.currentUser.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase();
 
   // Ban/mute ro'yxatini faqat admin bo'lganda tinglaydi (admin huquqi o'zgarsa qayta sozlanadi)
   let adminsUnsub = null;
